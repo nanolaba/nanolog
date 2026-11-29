@@ -252,6 +252,19 @@ ${en:'Where the tokens go:', ru:'Куда уходят токены:'}
 - ${en:'**A summary instead of another run.** The run ends with the counts and the first error, and `latest.log` holds the rest, so the agent reads a file instead of running again with another level. See', ru:'**Сводка вместо повторного запуска.** Запуск заканчивается счётчиками и первой ошибкой, а остальное лежит в `latest.log`, поэтому агент читает файл, а не запускает всё снова с другим уровнем. См.'} [${en:'Run summary', ru:'Сводка запуска'}](#${en:'run-summary-the-part-of-the-output-that-survives-truncation', ru:'сводка-запуска-часть-вывода-которая-переживает-обрезку'}) ${en:'and', ru:'и'} [${en:'Run log', ru:'Журнал запуска'}](#${en:'run-log', ru:'журнал-запуска'}).
 - ${en:'**Fewer lines from the code itself.** `LOG.once()` and `LOG.atMostEvery(...)` thin out loops and polls, and `LOG.content(...)` writes a prompt or a response as its size and hash. See', ru:'**Меньше строк от самого кода.** `LOG.once()` и `LOG.atMostEvery(...)` прореживают циклы и опросы, а `LOG.content(...)` пишет промпт или ответ как его размер и хеш. См.'} [${en:'Rate limiting', ru:'Ограничение частоты'}](#${en:'rate-limiting', ru:'ограничение-частоты'}) ${en:'and', ru:'и'} [${en:'Logging payloads safely', ru:'Безопасное логирование содержимого'}](#${en:'logging-payloads-safely', ru:'безопасное-логирование-содержимого'}).
 
+### ${en:'Try agent mode on a failing test', ru:'Проверьте агентский режим на падающем тесте'}
+
+Run these commands separately from the repository root. Maven takes Nanolog ${stableVersion} from Maven Central. Both runs deliberately fail on order 150.<!--en-->
+Выполните команды по отдельности из корня репозитория. Maven скачает Nanolog ${stableVersion} из Maven Central. В обоих запусках тест намеренно падает на заказе 150.<!--ru-->
+
+```sh
+mvn -q -f src/tokens/shop/pom.xml -Dtest=OrderServiceTest "-Dtokens.version=${stableVersion}" "-Dnanolog.agent=off" test
+mvn -q -f src/tokens/shop/pom.xml -Dtest=OrderServiceTest "-Dtokens.version=${stableVersion}" "-Dnanolog.agent=on" test
+```
+
+The first run shows the progress of the batch in the console. In the second, look for `Run summary` and the path to the log file that holds all Nanolog entries.<!--en-->
+В первом запуске консоль показывает ход обработки заказов. Во втором найдите `Run summary` и путь к файлу со всеми записями Nanolog.<!--ru-->
+
 ## ${en:'Agent-driven development', ru:'Агентная разработка'}
 
 When a coding agent (Claude Code, Codex, Copilot and others) writes and debugs the code,<!--en-->

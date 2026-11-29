@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
     A small project that logs through Nanolog the way a real one does. src/tokens/measure.py runs its tests with and
-    without agent mode and counts what the console printed. Not part of the Nanolog build: the jar under test is passed
-    as -Dtokens.jar=<path>.
+    without agent mode and counts what the console printed. Use -Dtokens.version=<release> for Maven Central or
+    -Dtokens.jar=<absolute path> to measure a local build. This project is separate from the Nanolog build.
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -17,16 +17,14 @@
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <tokens.jar>${project.basedir}/../../../target/tokens.jar</tokens.jar>
     </properties>
 
     <dependencies>
         <dependency>
             <groupId>com.nanolaba</groupId>
             <artifactId>nanolog</artifactId>
-            <version>under-test</version>
-            <scope>system</scope>
-            <systemPath>${tokens.jar}</systemPath>
+            <version>${tokens.version}</version>
+            <scope>test</scope>
         </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
@@ -50,4 +48,24 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <profile>
+            <id>local-nanolog-jar</id>
+            <activation>
+                <property>
+                    <name>tokens.jar</name>
+                </property>
+            </activation>
+            <dependencies>
+                <dependency>
+                    <groupId>com.nanolaba</groupId>
+                    <artifactId>nanolog</artifactId>
+                    <version>under-test</version>
+                    <scope>system</scope>
+                    <systemPath>${tokens.jar}</systemPath>
+                </dependency>
+            </dependencies>
+        </profile>
+    </profiles>
 </project>

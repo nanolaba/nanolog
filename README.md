@@ -104,6 +104,7 @@ The latest stable version is **1.4.1**; the version under development is **1.5-S
 - 2 [Quick start](#quick-start)
 	- 2.1 [API at a glance](#api-at-a-glance)
 - 3 [Fewer tokens: logs for AI coding agents](#fewer-tokens-logs-for-ai-coding-agents)
+	- 3.1 [Try agent mode on a failing test](#try-agent-mode-on-a-failing-test)
 - 4 [Agent-driven development](#agent-driven-development)
 	- 4.1 [Agent mode: Nanolog detects coding agents](#agent-mode-nanolog-detects-coding-agents)
 	- 4.2 [Run summary: the part of the output that survives truncation](#run-summary-the-part-of-the-output-that-survives-truncation)
@@ -339,6 +340,17 @@ Where the tokens go:
 - **Short stack traces.** Frames of the JDK, test runners, build tools and frameworks collapse, at most 20 frames per throwable are printed, and every cause is kept. See [Shorter stack traces](#shorter-stack-traces).
 - **A summary instead of another run.** The run ends with the counts and the first error, and `latest.log` holds the rest, so the agent reads a file instead of running again with another level. See [Run summary](#run-summary-the-part-of-the-output-that-survives-truncation) and [Run log](#run-log).
 - **Fewer lines from the code itself.** `LOG.once()` and `LOG.atMostEvery(...)` thin out loops and polls, and `LOG.content(...)` writes a prompt or a response as its size and hash. See [Rate limiting](#rate-limiting) and [Logging payloads safely](#logging-payloads-safely).
+
+### Try agent mode on a failing test
+
+Run these commands separately from the repository root. Maven takes Nanolog 1.4.1 from Maven Central. Both runs deliberately fail on order 150.
+
+```sh
+mvn -q -f src/tokens/shop/pom.xml -Dtest=OrderServiceTest "-Dtokens.version=1.4.1" "-Dnanolog.agent=off" test
+mvn -q -f src/tokens/shop/pom.xml -Dtest=OrderServiceTest "-Dtokens.version=1.4.1" "-Dnanolog.agent=on" test
+```
+
+The first run shows the progress of the batch in the console. In the second, look for `Run summary` and the path to the log file that holds all Nanolog entries.
 
 ## Agent-driven development
 
