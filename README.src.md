@@ -265,6 +265,8 @@ mvn -q -f src/tokens/shop/pom.xml -Dtest=OrderServiceTest "-Dtokens.version=${st
 The first run shows the progress of the batch in the console. In the second, look for `Run summary` and the path to the log file that holds all Nanolog entries.<!--en-->
 В первом запуске консоль показывает ход обработки заказов. Во втором найдите `Run summary` и путь к файлу со всеми записями Nanolog.<!--ru-->
 
+${en:'If you run this demo or try agent mode on your own tests,', ru:'Если попробуете демо или агентский режим на своих тестах,'} [${en:'tell us whether the summary helped you find the cause of a failure', ru:'напишите, помогла ли сводка найти причину падения'}](${repo}/discussions/87). ${en:'A line or two is enough.', ru:'Достаточно одной-двух строк.'}
+
 ## ${en:'Agent-driven development', ru:'Агентная разработка'}
 
 When a coding agent (Claude Code, Codex, Copilot and others) writes and debugs the code,<!--en-->

@@ -352,6 +352,8 @@ mvn -q -f src/tokens/shop/pom.xml -Dtest=OrderServiceTest "-Dtokens.version=1.4.
 
 The first run shows the progress of the batch in the console. In the second, look for `Run summary` and the path to the log file that holds all Nanolog entries.
 
+If you run this demo or try agent mode on your own tests, [tell us whether the summary helped you find the cause of a failure](https://github.com/nanolaba/nanolog/discussions/87). A line or two is enough.
+
 ## Agent-driven development
 
 When a coding agent (Claude Code, Codex, Copilot and others) writes and debugs the code,
