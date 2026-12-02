@@ -28,8 +28,8 @@
         <github.global.server>github</github.global.server>
 
         <!-- libs-->
-        <junit5.version>5.14.4</junit5.version>
-        <junit-platform.version>1.14.4</junit-platform.version>
+        <junit5.version>5.14.5</junit5.version>
+        <junit-platform.version>1.14.5</junit-platform.version>
         <slf4j.version>2.0.20</slf4j.version>
         <!-- the profile kotlin compiles its tests elsewhere, so a build without it never meets the Kotlin classes -->
         <test.output.directory>${project.build.directory}/test-classes</test.output.directory>
