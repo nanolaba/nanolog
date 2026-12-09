@@ -6,7 +6,7 @@
 
 [![CI build status](https://github.com/nanolaba/nanolog/actions/workflows/ci.yml/badge.svg)](https://github.com/nanolaba/nanolog/actions/workflows/ci.yml)
 [![Maven Central](https://img.shields.io/maven-central/v/com.nanolaba/nanolog?label=Maven%20Central)](https://central.sonatype.com/artifact/com.nanolaba/nanolog)
-[![API documentation on javadoc.io](https://img.shields.io/badge/javadoc-1.4.1-blue.svg)](https://javadoc.io/doc/com.nanolaba/nanolog/1.4.1)
+[![API documentation on javadoc.io](https://img.shields.io/badge/javadoc-1.4.2-blue.svg)](https://javadoc.io/doc/com.nanolaba/nanolog/1.4.2)
 [![Java 8 or newer](https://img.shields.io/badge/java-8+-blue.svg)](https://adoptium.net/)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16916/badge)](https://www.bestpractices.dev/projects/16916)
@@ -35,12 +35,12 @@ Nanolog for Java (`com.nanolaba:nanolog`) is not related to [NanoLog](https://gi
 <dependency>
     <groupId>com.nanolaba</groupId>
     <artifactId>nanolog</artifactId>
-    <version>1.4.1</version>
+    <version>1.4.2</version>
 </dependency>
 ```
 
 ```kotlin
-implementation("com.nanolaba:nanolog:1.4.1")
+implementation("com.nanolaba:nanolog:1.4.2")
 ```
 
 ```java
@@ -96,7 +96,7 @@ More in [Agent mode](#agent-mode-nanolog-detects-coding-agents) and [Fewer token
 
 How Nanolog compares with tinylog, SLF4J, Log4j 2, Flogger and others: [Related projects](#related-projects).
 
-The latest stable version is **1.4.1**; the version under development is **1.5-SNAPSHOT** (see [Changelog](#changelog)).
+The latest stable version is **1.4.2**.
 
 ## Table of contents
 - 1 [Installation](#installation)
@@ -147,22 +147,21 @@ The latest stable version is **1.4.1**; the version under development is **1.5-S
 	- 21.1 [Logging helpers](#logging-helpers)
 - 22 [Writing your own logger](#writing-your-own-logger)
 - 23 [Thread safety and performance](#thread-safety-and-performance)
-- 24 [Using SNAPSHOT versions](#using-snapshot-versions)
-- 25 [Related projects](#related-projects)
-	- 25.1 [Static facades](#static-facades)
-	- 25.2 [Mainstream loggers](#mainstream-loggers)
-	- 25.3 [Next to tinylog 2.8.1](#next-to-tinylog-281)
-	- 25.4 [When another logger fits better](#when-another-logger-fits-better)
-- 26 [Changelog](#changelog)
-	- 26.1 [1.5-SNAPSHOT](#15-snapshot)
-	- 26.2 [1.4.1](#141)
-	- 26.3 [1.4](#14)
-	- 26.4 [1.3](#13)
-	- 26.5 [1.2](#12)
-	- 26.6 [1.1](#11)
-	- 26.7 [1.0](#10)
-- 27 [Contributing](#contributing)
-- 28 [License](#license)
+- 24 [Related projects](#related-projects)
+	- 24.1 [Static facades](#static-facades)
+	- 24.2 [Mainstream loggers](#mainstream-loggers)
+	- 24.3 [Next to tinylog 2.8.1](#next-to-tinylog-281)
+	- 24.4 [When another logger fits better](#when-another-logger-fits-better)
+- 25 [Changelog](#changelog)
+	- 25.1 [1.4.2](#142)
+	- 25.2 [1.4.1](#141)
+	- 25.3 [1.4](#14)
+	- 25.4 [1.3](#13)
+	- 25.5 [1.2](#12)
+	- 25.6 [1.1](#11)
+	- 25.7 [1.0](#10)
+- 26 [Contributing](#contributing)
+- 27 [License](#license)
 
 
 ## Installation
@@ -173,7 +172,7 @@ The latest stable version is **1.4.1**; the version under development is **1.5-S
 <dependency>
     <groupId>com.nanolaba</groupId>
     <artifactId>nanolog</artifactId>
-    <version>1.4.1</version>
+    <version>1.4.2</version>
 </dependency>
 ```
 
@@ -181,13 +180,13 @@ The latest stable version is **1.4.1**; the version under development is **1.5-S
 
 ```groovy
 dependencies {
-    implementation 'com.nanolaba:nanolog:1.4.1'
+    implementation 'com.nanolaba:nanolog:1.4.2'
 }
 ```
 
 **Manual download**
 
-Get the JAR from [Maven Central](https://repo1.maven.org/maven2/com/nanolaba/nanolog/1.4.1) and add it to the classpath.
+Get the JAR from [Maven Central](https://repo1.maven.org/maven2/com/nanolaba/nanolog/1.4.2) and add it to the classpath.
 
 Requirements: Java 8+. On Java 9+ the jar is the module `com.nanolaba.nanolog`, which needs only `java.base` (SLF4J and JUnit are optional), so it works on the module path and in a runtime image built with `jlink`. A logger class named in `nanolog.logger` must be in a package its module exports. On the module path JUnit does not find `NanologExtension` by itself: register it with `@ExtendWith(NanologExtension.class)`.
 
@@ -305,7 +304,7 @@ Every level has the same set of overloads; `info` below stands for `trace`, `deb
 | `LOG.installUncaughtExceptionHandler()` | log the exceptions that kill threads, then pass them to the previous handler |
 | `LOG.log(level, sourceClass, throwable, supplier, args)` | the universal entry point every overload delegates to |
 
-Every class and method is documented in the [Javadoc](https://javadoc.io/doc/com.nanolaba/nanolog/1.4.1), which IDEs also show from the sources jar.
+Every class and method is documented in the [Javadoc](https://javadoc.io/doc/com.nanolaba/nanolog/1.4.2), which IDEs also show from the sources jar.
 
 ## Fewer tokens: logs for AI coding agents
 
@@ -344,11 +343,11 @@ Where the tokens go:
 
 ### Try agent mode on a failing test
 
-Run these commands separately from the repository root. Maven takes Nanolog 1.4.1 from Maven Central. Both runs deliberately fail on order 150.
+Run these commands separately from the repository root. Maven takes Nanolog 1.4.2 from Maven Central. Both runs deliberately fail on order 150.
 
 ```sh
-mvn -q -f src/tokens/shop/pom.xml -Dtest=OrderServiceTest "-Dtokens.version=1.4.1" "-Dnanolog.agent=off" test
-mvn -q -f src/tokens/shop/pom.xml -Dtest=OrderServiceTest "-Dtokens.version=1.4.1" "-Dnanolog.agent=on" test
+mvn -q -f src/tokens/shop/pom.xml -Dtest=OrderServiceTest "-Dtokens.version=1.4.2" "-Dnanolog.agent=off" test
+mvn -q -f src/tokens/shop/pom.xml -Dtest=OrderServiceTest "-Dtokens.version=1.4.2" "-Dnanolog.agent=on" test
 ```
 
 The first run shows the progress of the batch in the console. In the second, look for `Run summary` and the path to the log file that holds all Nanolog entries.
@@ -371,7 +370,7 @@ one short loop repeats many times: edit, run, read the output, edit again.
 - **SLF4J habits carry over.** The same `{}` placeholders, and the exception may go first or last: `LOG.error("Failed to load {}", id, e)` logs the stack trace exactly as SLF4J does.
 - **A log call cannot fail the run.** Logging never throws: a broken `toString()`, a lazy message whose lambda throws, a `null` or a wrong number of `{}` arguments ends up as a readable message, not as an exception. In test runs, `-Dnanolog.strict=true` still reports such mismatches with the call site, so they get fixed instead of going unnoticed.
 - **Repeated lines do not crowd out the rest.** A retry loop or a full queue can print the same line thousands of times and push the line that matters out of the context window. `LOG.once()` and `LOG.atMostEvery(10, TimeUnit.SECONDS)` keep such a statement to one line, or to one line per interval, and the next one that gets through says `[skipped 241]`; see [Rate limiting](#rate-limiting).
-- **The whole library fits in a context window.** One package of small classes, one entry point, this README and the [Javadoc](https://javadoc.io/doc/com.nanolaba/nanolog/1.4.1). Every public method has Javadoc, so the IDE and the sources jar give the same answers as this file. An agent reads everything it needs in one pass and does not have to map a framework first.
+- **The whole library fits in a context window.** One package of small classes, one entry point, this README and the [Javadoc](https://javadoc.io/doc/com.nanolaba/nanolog/1.4.2). Every public method has Javadoc, so the IDE and the sources jar give the same answers as this file. An agent reads everything it needs in one pass and does not have to map a framework first.
 - **Green tests stay quiet.** `@ExtendWith(NanologExtension.class)` prints the log of a test only when the test fails, framed by its name, so a run of five hundred tests shows the log of the one that broke. See [Logs in tests](#logs-in-tests-only-the-failing-ones).
 - **Capturing the log in a test takes one line.** `try (MemoryLogger log = MemoryLogger.install())` keeps the entries in memory and puts the previous logger back afterwards, so what was logged is asserted without a mocking framework; see [MemoryLogger and CompositeLogger](#memorylogger-and-compositelogger).
 - **The end of the output says what happened.** In agent mode the run ends with a summary: the counts by level, each kind of warning and error with its call site and count, the trace of the first error and the path of the full log. It survives when the agent keeps only the tail. See [Run summary](#run-summary-the-part-of-the-output-that-survives-truncation).
@@ -404,8 +403,8 @@ Without agent mode the same run printed 530 lines of **Nanolog** output: three l
 - **One line says what happened**, once per JVM, before the first entry: what turned agent mode on, what the console shows and where the full log is. A logger that the application installs with `LOG.init(logger)` before it logs is named instead of the console, with its call site: `com.nanolaba.logging.ConsoleLogger installed at com.acme.Tool.main(Tool.java:5) keeps its own levels and format`. A run that logs nothing prints no such line. The value of the variable is shown up to 64 characters, then cut with `... [+4936 chars]`, and in double quotes when it would not read as one value: anything in the process tree may set it, and the agent reads the line.
 - **The run ends with a summary**: see [Run summary](#run-summary-the-part-of-the-output-that-survives-truncation); `nanolog.summary=off` turns it off.
 - **Only Nanolog's own output changes.** The defaults above apply to the default logger, `ConsoleLogger` or `JsonLogger`; a logger set with `LOG.init(logger)`, or another class named by `nanolog.logger`, keeps its settings. The levels do not change either: `LOG.isDebugEnabled()` and the lazy arguments of a call answer as without agent mode, so code that checks a level behaves the same under an agent. A test that reads what the default logger prints to the console sees less under an agent: capture the entries with `MemoryLogger`, or set `NANOLOG_AGENT=off` for the test JVM (`environmentVariables` of Surefire).
-- **A command-line tool** whose output a program or an agent reads, a hook of Claude Code for one, gets nothing it did not log: the line of agent mode and the files of the run log come with the first entry, and a run that logged nothing prints no summary. A tool that logs and wants none of agent mode sets `System.setProperty("nanolog.agent", "off")` as the first statement of `main`, or `NANOLOG_AGENT=off` in its launcher. Once `LOG` has initialised, the same property and then `LOG.init()`, before the tool logs or installs its logger, turn agent mode off for the rest of the run, the run log included.
-- **Turned off in the middle of the run**, after the line of agent mode has named the run log, agent mode says so: one line on the console and last in both files names the `LOG.init()` call that read the setting, `[NANOLOG] Agent mode turned off by LOG.init() at com.acme.ToolTest.setUp(ToolTest.java:14) (nanolog.agent=off): the run log ends here, after 2 entries`, so the end of `latest.log` does not read as a crash, and the run summary still ends the run with the entries before that call. In a test JVM, a test that sets `nanolog.agent=off` and does not put it back turns agent mode off for every later test; the line names the `LOG.init()` that read it.
+- **A command-line tool** whose output a program or an agent reads, a hook of Claude Code for one, gets nothing it did not log: the line of agent mode and the files of the run log come with the first entry, and a run that logged nothing prints no summary. A tool that logs and wants none of agent mode sets `System.setProperty("nanolog.agent", "off")` as the first statement of `main`, or `NANOLOG_AGENT=off` in its launcher. Once `LOG` has initialised, the same property and then `LOG.init()`, before the tool logs or installs its logger, turn agent mode off for the rest of the run, the run log included. Since 1.4.2.
+- **Turned off in the middle of the run**, after the line of agent mode has named the run log, agent mode says so: one line on the console and last in both files names the `LOG.init()` call that read the setting, `[NANOLOG] Agent mode turned off by LOG.init() at com.acme.ToolTest.setUp(ToolTest.java:14) (nanolog.agent=off): the run log ends here, after 2 entries`, so the end of `latest.log` does not read as a crash, and the run summary still ends the run with the entries before that call. In a test JVM, a test that sets `nanolog.agent=off` and does not put it back turns agent mode off for every later test; the line names the `LOG.init()` that read it. Since 1.4.2.
 
 ### Run summary: the part of the output that survives truncation
 
@@ -885,6 +884,8 @@ try (LOG.LevelOverride ignored = LOG.withLevel("com.acme", LogEntryLevel.TRACE))
 - The same methods exist on `ConsoleLogger`, and so on `JsonLogger` and `FileLogger`, and on `CompositeLogger`. A custom logger supports `LOG.setLevel(...)` by implementing `ILevelControl`.
 
 ### Logging from a library: default levels
+
+*Since 1.4.2.*
 
 A library that logs through Nanolog ships the levels of its own packages in `META-INF/nanolog/levels.properties`, so that its `DEBUG` lines stay off in an application that has never configured Nanolog, as `FINE` stays off with `java.util.logging`:
 
@@ -1602,44 +1603,6 @@ A logger that throws does not break the code that logs. The first failure of eac
 - A call at a level that is off for every class costs one `mayBeEnabled` check, or one `isEnabled` check with an explicit class. If a level is on for some package or class, a call at that level without an explicit class costs one stack walk and an `isEnabled` check even where the level is off, so a single rule such as `nanolog.level.com.acme.db=TRACE` makes every `trace` call without a class walk the stack. Message formatting and `Supplier` evaluation happen only for enabled levels.
 - Measured with JMH on JDK 17 (Ryzen 5 5600X, Windows 10): a call at a level that is off for every class takes about 2 ns without a class and 7 ns with one. The stack walk, the price of a call without a class at a level enabled for some class, takes about 2.5 µs near the top of the stack and 3 µs at 100 frames; Java 8, which has no `StackWalker`, needs about 5 µs and 8 µs. An enabled line through `ConsoleLogger` takes under 1 µs, plus the walk if the class is not given. Other JDKs and the method: [src/jmh/RESULTS.md](src/jmh/RESULTS.md).
 
-## Using SNAPSHOT versions
-
-Development builds are published to the Sonatype snapshot repository. Add it and depend on the `-SNAPSHOT` version:
-
-**Maven (pom.xml)**
-
-```xml
-<repositories>
-    <repository>
-        <id>central.sonatype.com-snapshot</id>
-        <url>https://central.sonatype.com/repository/maven-snapshots</url>
-        <snapshots>
-            <enabled>true</enabled>
-            <updatePolicy>always</updatePolicy>
-        </snapshots>
-    </repository>
-</repositories>
-
-<dependency>
-    <groupId>com.nanolaba</groupId>
-    <artifactId>nanolog</artifactId>
-    <version>1.5-SNAPSHOT</version>
-</dependency>
-```
-
-**Gradle (build.gradle)**
-
-```groovy
-repositories {
-    maven {
-        url 'https://central.sonatype.com/repository/maven-snapshots'
-    }
-}
-
-dependencies {
-    implementation 'com.nanolaba:nanolog:1.5-SNAPSHOT'
-}
-```
 
 ## Related projects
 
@@ -1803,7 +1766,7 @@ When ServiceLoader does not find `tinylog-impl`, nothing is logged: [#126](https
 
 ## Changelog
 
-### 1.5-SNAPSHOT
+### 1.4.2
 
 - The `[NANOLOG]` line of agent mode shows the value of the variable that turned it on up to 64 characters, then `... [+N chars]`, in double quotes when it would not read as one value, and every `[NANOLOG]` line prints format characters, such as the bidi override U+202E or the zero-width space U+200B, as escapes such as `\u202e`. Before, a 5,000-character `AI_AGENT` made a line of 5,113 characters, and U+202E reversed how the rest of the line read in a terminal that applies bidi.
 - Run summary: a trace one line longer than the 15 shown is shown whole, and so are 11 kinds. Before, `... 1 more lines` and `... and 1 more kinds` took the place of the one line they hid.

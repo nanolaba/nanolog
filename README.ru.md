@@ -6,7 +6,7 @@
 
 [![CI build status](https://github.com/nanolaba/nanolog/actions/workflows/ci.yml/badge.svg)](https://github.com/nanolaba/nanolog/actions/workflows/ci.yml)
 [![Maven Central](https://img.shields.io/maven-central/v/com.nanolaba/nanolog?label=Maven%20Central)](https://central.sonatype.com/artifact/com.nanolaba/nanolog)
-[![API documentation on javadoc.io](https://img.shields.io/badge/javadoc-1.4.1-blue.svg)](https://javadoc.io/doc/com.nanolaba/nanolog/1.4.1)
+[![API documentation on javadoc.io](https://img.shields.io/badge/javadoc-1.4.2-blue.svg)](https://javadoc.io/doc/com.nanolaba/nanolog/1.4.2)
 [![Java 8 or newer](https://img.shields.io/badge/java-8+-blue.svg)](https://adoptium.net/)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](https://www.apache.org/licenses/LICENSE-2.0)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/16916/badge)](https://www.bestpractices.dev/projects/16916)
@@ -35,12 +35,12 @@ Nanolog для Java (`com.nanolaba:nanolog`) не связан с [NanoLog](http
 <dependency>
     <groupId>com.nanolaba</groupId>
     <artifactId>nanolog</artifactId>
-    <version>1.4.1</version>
+    <version>1.4.2</version>
 </dependency>
 ```
 
 ```kotlin
-implementation("com.nanolaba:nanolog:1.4.1")
+implementation("com.nanolaba:nanolog:1.4.2")
 ```
 
 ```java
@@ -96,7 +96,7 @@ DBG [TryIt.main(TryIt.java:11)] price.multiply(BigDecimal.valueOf(quantity)) = 1
 
 Как Nanolog выглядит рядом с tinylog, SLF4J, Log4j 2, Flogger и другими: [Похожие проекты](#похожие-проекты).
 
-Последняя стабильная версия — **1.4.1**; версия в разработке — **1.5-SNAPSHOT** (см. [Changelog](#changelog)).
+Последняя стабильная версия — **1.4.2**.
 
 ## Содержание
 - 1 [Установка](#установка)
@@ -147,22 +147,21 @@ DBG [TryIt.main(TryIt.java:11)] price.multiply(BigDecimal.valueOf(quantity)) = 1
 	- 21.1 [Обёртки над LOG](#обёртки-над-log)
 - 22 [Собственный логгер](#собственный-логгер)
 - 23 [Потокобезопасность и производительность](#потокобезопасность-и-производительность)
-- 24 [Использование SNAPSHOT-версий](#использование-snapshot-версий)
-- 25 [Похожие проекты](#похожие-проекты)
-	- 25.1 [Статические фасады](#статические-фасады)
-	- 25.2 [Распространённые логгеры](#распространённые-логгеры)
-	- 25.3 [Рядом с tinylog 2.8.1](#рядом-с-tinylog-281)
-	- 25.4 [Когда лучше подойдёт другой логгер](#когда-лучше-подойдёт-другой-логгер)
-- 26 [Changelog](#changelog)
-	- 26.1 [1.5-SNAPSHOT](#15-snapshot)
-	- 26.2 [1.4.1](#141)
-	- 26.3 [1.4](#14)
-	- 26.4 [1.3](#13)
-	- 26.5 [1.2](#12)
-	- 26.6 [1.1](#11)
-	- 26.7 [1.0](#10)
-- 27 [Участие в разработке](#участие-в-разработке)
-- 28 [Лицензия](#лицензия)
+- 24 [Похожие проекты](#похожие-проекты)
+	- 24.1 [Статические фасады](#статические-фасады)
+	- 24.2 [Распространённые логгеры](#распространённые-логгеры)
+	- 24.3 [Рядом с tinylog 2.8.1](#рядом-с-tinylog-281)
+	- 24.4 [Когда лучше подойдёт другой логгер](#когда-лучше-подойдёт-другой-логгер)
+- 25 [Changelog](#changelog)
+	- 25.1 [1.4.2](#142)
+	- 25.2 [1.4.1](#141)
+	- 25.3 [1.4](#14)
+	- 25.4 [1.3](#13)
+	- 25.5 [1.2](#12)
+	- 25.6 [1.1](#11)
+	- 25.7 [1.0](#10)
+- 26 [Участие в разработке](#участие-в-разработке)
+- 27 [Лицензия](#лицензия)
 
 
 ## Установка
@@ -173,7 +172,7 @@ DBG [TryIt.main(TryIt.java:11)] price.multiply(BigDecimal.valueOf(quantity)) = 1
 <dependency>
     <groupId>com.nanolaba</groupId>
     <artifactId>nanolog</artifactId>
-    <version>1.4.1</version>
+    <version>1.4.2</version>
 </dependency>
 ```
 
@@ -181,13 +180,13 @@ DBG [TryIt.main(TryIt.java:11)] price.multiply(BigDecimal.valueOf(quantity)) = 1
 
 ```groovy
 dependencies {
-    implementation 'com.nanolaba:nanolog:1.4.1'
+    implementation 'com.nanolaba:nanolog:1.4.2'
 }
 ```
 
 **Скачивание вручную**
 
-Скачайте JAR из [Maven Central](https://repo1.maven.org/maven2/com/nanolaba/nanolog/1.4.1) и добавьте его в classpath.
+Скачайте JAR из [Maven Central](https://repo1.maven.org/maven2/com/nanolaba/nanolog/1.4.2) и добавьте его в classpath.
 
 Требования: Java 8+. На Java 9+ jar — это модуль `com.nanolaba.nanolog`, которому нужен только `java.base` (SLF4J и JUnit необязательны), поэтому он работает на module path и в образе среды выполнения, собранном `jlink`. Класс логгера, названный в `nanolog.logger`, должен лежать в пакете, который экспортирует его модуль. На module path JUnit не находит `NanologExtension` сам: подключите его через `@ExtendWith(NanologExtension.class)`.
 
@@ -305,7 +304,7 @@ ERROR 10.11.2026 21:30:00 [QuickStartRu] Не удалось разобрать 
 | `LOG.installUncaughtExceptionHandler()` | записывать исключения, которые убивают потоки, и передавать их прежнему обработчику |
 | `LOG.log(level, sourceClass, throwable, supplier, args)` | универсальная точка входа, к которой сводятся все перегрузки |
 
-Каждый класс и метод описан в [Javadoc](https://javadoc.io/doc/com.nanolaba/nanolog/1.4.1), который IDE показывают и из jar с исходниками.
+Каждый класс и метод описан в [Javadoc](https://javadoc.io/doc/com.nanolaba/nanolog/1.4.2), который IDE показывают и из jar с исходниками.
 
 ## Меньше токенов: логи для ИИ-агентов
 
@@ -344,11 +343,11 @@ ERROR 10.11.2026 21:30:00 [QuickStartRu] Не удалось разобрать 
 
 ### Проверьте агентский режим на падающем тесте
 
-Выполните команды по отдельности из корня репозитория. Maven скачает Nanolog 1.4.1 из Maven Central. В обоих запусках тест намеренно падает на заказе 150.
+Выполните команды по отдельности из корня репозитория. Maven скачает Nanolog 1.4.2 из Maven Central. В обоих запусках тест намеренно падает на заказе 150.
 
 ```sh
-mvn -q -f src/tokens/shop/pom.xml -Dtest=OrderServiceTest "-Dtokens.version=1.4.1" "-Dnanolog.agent=off" test
-mvn -q -f src/tokens/shop/pom.xml -Dtest=OrderServiceTest "-Dtokens.version=1.4.1" "-Dnanolog.agent=on" test
+mvn -q -f src/tokens/shop/pom.xml -Dtest=OrderServiceTest "-Dtokens.version=1.4.2" "-Dnanolog.agent=off" test
+mvn -q -f src/tokens/shop/pom.xml -Dtest=OrderServiceTest "-Dtokens.version=1.4.2" "-Dnanolog.agent=on" test
 ```
 
 В первом запуске консоль показывает ход обработки заказов. Во втором найдите `Run summary` и путь к файлу со всеми записями Nanolog.
@@ -371,7 +370,7 @@ mvn -q -f src/tokens/shop/pom.xml -Dtest=OrderServiceTest "-Dtokens.version=1.4.
 - **Привычки из SLF4J работают.** Те же плейсхолдеры `{}`, а исключение можно передать первым или последним: `LOG.error("Failed to load {}", id, e)` печатает трассировку стека так же, как SLF4J.
 - **Вызов лога не может уронить запуск.** Логирование никогда не бросает исключений: сломанный `toString()`, ленивое сообщение с падающей лямбдой, `null` или неверное число аргументов для `{}` превращаются в читаемое сообщение, а не в исключение. При этом в тестовых запусках `-Dnanolog.strict=true` сообщает о таких несовпадениях вместе с местом вызова, чтобы их исправили, а не оставили незамеченными.
 - **Повторяющиеся строки не вытесняют остальное.** Цикл повторов или переполненная очередь может напечатать одну и ту же строку тысячи раз и вытолкнуть нужную строку из контекстного окна. `LOG.once()` и `LOG.atMostEvery(10, TimeUnit.SECONDS)` сводят такую строку к одной или к одной за интервал, а следующая напечатанная запись сообщает `[skipped 241]`; см. [Ограничение частоты](#ограничение-частоты).
-- **Вся библиотека помещается в контекстное окно.** Один пакет небольших классов, одна точка входа, этот README и [Javadoc](https://javadoc.io/doc/com.nanolaba/nanolog/1.4.1). У каждого публичного метода есть Javadoc, поэтому IDE и jar с исходниками отвечают так же, как этот файл. Агент читает всё нужное за один проход, и ему не приходится сначала строить карту фреймворка.
+- **Вся библиотека помещается в контекстное окно.** Один пакет небольших классов, одна точка входа, этот README и [Javadoc](https://javadoc.io/doc/com.nanolaba/nanolog/1.4.2). У каждого публичного метода есть Javadoc, поэтому IDE и jar с исходниками отвечают так же, как этот файл. Агент читает всё нужное за один проход, и ему не приходится сначала строить карту фреймворка.
 - **Зелёные тесты молчат.** `@ExtendWith(NanologExtension.class)` печатает лог теста, только если он упал, в рамке с его именем, поэтому прогон пятисот тестов показывает лог одного упавшего теста. См. [Логи в тестах](#логи-в-тестах-только-упавших).
 - **Для перехвата лога в тесте хватает одной строки.** `try (MemoryLogger log = MemoryLogger.install())` хранит записи в памяти и потом возвращает прежний логгер, поэтому записанное в лог проверяется без mock-фреймворка; см. [MemoryLogger и CompositeLogger](#memorylogger-и-compositelogger).
 - **Конец вывода говорит, что произошло.** В агентском режиме запуск заканчивается сводкой: число записей по уровням, каждый вид предупреждений и ошибок с местом вызова и числом повторений, трассировка первой ошибки и путь к полному логу. Она сохраняется, когда агент оставляет только хвост. См. [Сводка запуска](#сводка-запуска-часть-вывода-которая-переживает-обрезку).
@@ -404,8 +403,8 @@ ERROR [OrderServiceTest] The batch failed java.lang.IllegalStateException: Canno
 - **Одна строка сообщает, что произошло**, один раз на JVM, перед первой записью: что включило агентский режим, что показывает консоль и где полный лог. Логгер, который приложение устанавливает через `LOG.init(logger)` до первой записи, называется вместо консоли, с местом установки: `com.nanolaba.logging.ConsoleLogger installed at com.acme.Tool.main(Tool.java:5) keeps its own levels and format`. Запуск, который ничего не логирует, такой строки не печатает. Значение переменной показывается до 64 символов, дальше обрезается с пометкой `... [+4936 chars]` и берётся в двойные кавычки, если не читается как одно значение: переменную может задать что угодно в дереве процессов, а агент эту строку читает.
 - **Запуск заканчивается сводкой**: см. [Сводка запуска](#сводка-запуска-часть-вывода-которая-переживает-обрезку); `nanolog.summary=off` её выключает.
 - **Меняется только собственный вывод Nanolog.** Эти значения действуют на логгер по умолчанию, `ConsoleLogger` или `JsonLogger`; логгер, заданный через `LOG.init(logger)`, или другой класс из `nanolog.logger` сохраняет свои настройки. Не меняются и уровни: `LOG.isDebugEnabled()` и ленивые аргументы вызова отвечают так же, как без агентского режима, поэтому код, который проверяет уровень, под агентом ведёт себя так же. Тест, который читает то, что логгер по умолчанию печатает в консоль, под агентом видит меньше: перехватывайте записи через `MemoryLogger` или задайте `NANOLOG_AGENT=off` для тестовой JVM (`environmentVariables` у Surefire).
-- **Утилита командной строки**, вывод которой читает программа или агент, например хук Claude Code, не получает ничего сверх того, что залогировала: строка агентского режима и файлы журнала запуска появляются с первой записью, а запуск, который ничего не залогировал, не печатает сводку. Утилита, которая логирует и не хочет агентского режима, задаёт `System.setProperty("nanolog.agent", "off")` первой инструкцией `main` или `NANOLOG_AGENT=off` в скрипте запуска. Если `LOG` уже инициализирован, то же свойство и затем `LOG.init()`, до первой записи и до установки своего логгера, выключают агентский режим до конца запуска, вместе с журналом запуска.
-- **Выключенный посреди запуска**, после того как строка агентского режима назвала журнал запуска, агентский режим сообщает об этом: одна строка в консоли и последней строкой в обоих файлах называет вызов `LOG.init()`, который прочитал настройку, `[NANOLOG] Agent mode turned off by LOG.init() at com.acme.ToolTest.setUp(ToolTest.java:14) (nanolog.agent=off): the run log ends here, after 2 entries`, поэтому конец `latest.log` не читается как падение, а сводка запуска всё равно завершает запуск записями до этого вызова. В тестовой JVM тест, который задаёт `nanolog.agent=off` и не возвращает прежнее значение, выключает агентский режим для всех последующих тестов; строка называет `LOG.init()`, который это прочитал.
+- **Утилита командной строки**, вывод которой читает программа или агент, например хук Claude Code, не получает ничего сверх того, что залогировала: строка агентского режима и файлы журнала запуска появляются с первой записью, а запуск, который ничего не залогировал, не печатает сводку. Утилита, которая логирует и не хочет агентского режима, задаёт `System.setProperty("nanolog.agent", "off")` первой инструкцией `main` или `NANOLOG_AGENT=off` в скрипте запуска. Если `LOG` уже инициализирован, то же свойство и затем `LOG.init()`, до первой записи и до установки своего логгера, выключают агентский режим до конца запуска, вместе с журналом запуска. Начиная с 1.4.2.
+- **Выключенный посреди запуска**, после того как строка агентского режима назвала журнал запуска, агентский режим сообщает об этом: одна строка в консоли и последней строкой в обоих файлах называет вызов `LOG.init()`, который прочитал настройку, `[NANOLOG] Agent mode turned off by LOG.init() at com.acme.ToolTest.setUp(ToolTest.java:14) (nanolog.agent=off): the run log ends here, after 2 entries`, поэтому конец `latest.log` не читается как падение, а сводка запуска всё равно завершает запуск записями до этого вызова. В тестовой JVM тест, который задаёт `nanolog.agent=off` и не возвращает прежнее значение, выключает агентский режим для всех последующих тестов; строка называет `LOG.init()`, который это прочитал. Начиная с 1.4.2.
 
 ### Сводка запуска: часть вывода, которая переживает обрезку
 
@@ -885,6 +884,8 @@ try (LOG.LevelOverride ignored = LOG.withLevel("com.acme", LogEntryLevel.TRACE))
 - Те же методы есть у самих `ConsoleLogger`, а значит, у `JsonLogger` и `FileLogger`, и у `CompositeLogger`. Свой логгер поддерживает `LOG.setLevel(...)`, если реализует `ILevelControl`.
 
 ### Логирование из библиотеки: уровни по умолчанию
+
+*С версии 1.4.2.*
 
 Библиотека, которая логирует через Nanolog, кладёт уровни своих пакетов в `META-INF/nanolog/levels.properties`, чтобы её строки `DEBUG` оставались выключены в приложении, которое никак не настраивало Nanolog, — так же, как `FINE` в `java.util.logging`:
 
@@ -1602,44 +1603,6 @@ public class CustomLogger implements ILogger {
 - Вызов уровня, выключенного для всех классов, стоит одну проверку `mayBeEnabled`, а с явным классом — одну проверку `isEnabled`. Если уровень включён для какого-то пакета или класса, вызов без явного класса стоит обхода стека и проверки `isEnabled` даже там, где уровень выключен: одно правило вроде `nanolog.level.com.acme.db=TRACE` заставляет каждый вызов `trace` без класса обходить стек. Форматирование сообщения и `Supplier` вычисляются только для включённых уровней.
 - Замеры JMH на JDK 17 (Ryzen 5 5600X, Windows 10): вызов уровня, выключенного для всех классов, занимает около 2 нс без класса и 7 нс с явным классом. Обход стека — цена вызова без класса для уровня, включённого хотя бы для одного класса, — стоит около 2,5 мкс у вершины стека и 3 мкс на глубине 100 кадров; на Java 8, где нет `StackWalker`, — около 5 и 8 мкс. Включённая строка через `ConsoleLogger` занимает меньше 1 мкс плюс обход, если класс не передан. Другие JDK и методика: [src/jmh/RESULTS.md](src/jmh/RESULTS.md).
 
-## Использование SNAPSHOT-версий
-
-Сборки версии в разработке публикуются в репозиторий снапшотов Sonatype. Подключите его и укажите версию с суффиксом `-SNAPSHOT`:
-
-**Maven (pom.xml)**
-
-```xml
-<repositories>
-    <repository>
-        <id>central.sonatype.com-snapshot</id>
-        <url>https://central.sonatype.com/repository/maven-snapshots</url>
-        <snapshots>
-            <enabled>true</enabled>
-            <updatePolicy>always</updatePolicy>
-        </snapshots>
-    </repository>
-</repositories>
-
-<dependency>
-    <groupId>com.nanolaba</groupId>
-    <artifactId>nanolog</artifactId>
-    <version>1.5-SNAPSHOT</version>
-</dependency>
-```
-
-**Gradle (build.gradle)**
-
-```groovy
-repositories {
-    maven {
-        url 'https://central.sonatype.com/repository/maven-snapshots'
-    }
-}
-
-dependencies {
-    implementation 'com.nanolaba:nanolog:1.5-SNAPSHOT'
-}
-```
 
 ## Похожие проекты
 
@@ -1803,7 +1766,7 @@ tinylog — ближайший аналог. Одни и те же вызовы,
 
 ## Changelog
 
-### 1.5-SNAPSHOT
+### 1.4.2
 
 - Строка `[NANOLOG]` агентского режима показывает значение переменной, которая его включила, до 64 символов, дальше — `... [+N chars]`, в двойных кавычках, если оно не читается как одно значение, а каждая строка `[NANOLOG]` печатает символы форматирования, например переключатель направления письма U+202E или пробел нулевой ширины U+200B, как экранированные последовательности вроде `\u202e`. Раньше `AI_AGENT` из 5 000 символов давал строку из 5 113 символов, а U+202E в терминале с поддержкой bidi менял порядок, в котором читается остаток строки.
 - Сводка запуска: трассировка на одну строку длиннее показываемых 15 показывается целиком, как и 11 видов. Раньше `... 1 more lines` и `... and 1 more kinds` занимали место той единственной строки, которую скрывали.
