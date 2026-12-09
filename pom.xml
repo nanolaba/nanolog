@@ -353,7 +353,7 @@
         <profile>
             <id>kotlin</id>
             <properties>
-                <kotlin.version>2.4.21</kotlin.version>
+                <kotlin.version>2.5.0</kotlin.version>
                 <test.output.directory>${project.build.directory}/kotlin-test-classes</test.output.directory>
             </properties>
             <dependencies>
@@ -471,8 +471,8 @@
                 <jmh.version>1.37</jmh.version>
                 <jmh.java>${java.home}/bin/java</jmh.java>
                 <jmh.args/>
-                <build-helper-maven-plugin.version>3.8.0</build-helper-maven-plugin.version>
-                <exec-maven-plugin.version>3.7.0</exec-maven-plugin.version>
+                <build-helper-maven-plugin.version>3.9.0</build-helper-maven-plugin.version>
+                <exec-maven-plugin.version>3.8.0</exec-maven-plugin.version>
             </properties>
             <dependencies>
                 <dependency>
