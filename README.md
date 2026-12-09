@@ -120,12 +120,13 @@ The latest stable version is **1.4.1**; the version under development is **1.5-S
 	- 9.1 [ConsoleLogger](#consolelogger)
 	- 9.2 [Levels and options without code](#levels-and-options-without-code)
 	- 9.3 [Changing levels at run time](#changing-levels-at-run-time)
-	- 9.4 [Shorter stack traces](#shorter-stack-traces)
-	- 9.5 [JsonLogger](#jsonlogger)
-	- 9.6 [FileLogger](#filelogger)
-	- 9.7 [Slf4jLogger](#slf4jlogger)
-	- 9.8 [JulLogger](#jullogger)
-	- 9.9 [MemoryLogger and CompositeLogger](#memorylogger-and-compositelogger)
+	- 9.4 [Logging from a library: default levels](#logging-from-a-library-default-levels)
+	- 9.5 [Shorter stack traces](#shorter-stack-traces)
+	- 9.6 [JsonLogger](#jsonlogger)
+	- 9.7 [FileLogger](#filelogger)
+	- 9.8 [Slf4jLogger](#slf4jlogger)
+	- 9.9 [JulLogger](#jullogger)
+	- 9.10 [MemoryLogger and CompositeLogger](#memorylogger-and-compositelogger)
 - 10 [Logs in tests: only the failing ones](#logs-in-tests-only-the-failing-ones)
 - 11 [Message formatting](#message-formatting)
 	- 11.1 [Fields: named arguments](#fields-named-arguments)
@@ -712,6 +713,7 @@ The default `ConsoleLogger` can be replaced in three ways:
    into system properties without overwriting the ones already set via `-D` or an environment variable.
    Other keys are ignored, and each one is reported (see below). The file path can be overridden with the `nanolog.config` property.
    The first file in the order of the classpath is read; when there are several and one of them is in a jar, shipped by a library, one `[NANOLOG]` line lists them all and names the one that was read.
+   A library puts the levels of its packages into `META-INF/nanolog/levels.properties` instead, see [Logging from a library](#logging-from-a-library-default-levels).
    In tests a `nanolog.properties` in `src/test/resources` replaces the one in `src/main/resources`: Maven and Gradle put the test resources first on the test classpath.
    The whole file is replaced, not merged, so repeat in it the keys the tests still need; a single setting is easier to change with `-D` or an environment variable, for example in the `systemPropertyVariables` of Surefire.
 
@@ -881,6 +883,23 @@ try (LOG.LevelOverride ignored = LOG.withLevel("com.acme", LogEntryLevel.TRACE))
 - A level may also be given as a string, as in the settings: `TRACE` to `OFF`, ignoring case. `LOG.setLevel("com.acme.noisy", "OFF")` switches a package off, and a value from a request or a command line needs no parsing of your own.
 - A `null` or blank name and a `null` or unknown level print a `[NANOLOG]` diagnostic and change nothing.
 - The same methods exist on `ConsoleLogger`, and so on `JsonLogger` and `FileLogger`, and on `CompositeLogger`. A custom logger supports `LOG.setLevel(...)` by implementing `ILevelControl`.
+
+### Logging from a library: default levels
+
+A library that logs through Nanolog ships the levels of its own packages in `META-INF/nanolog/levels.properties`, so that its `DEBUG` lines stay off in an application that has never configured Nanolog, as `FINE` stays off with `java.util.logging`:
+
+```properties
+# src/main/resources/META-INF/nanolog/levels.properties of the library
+com.acme.storage=INFO
+```
+
+- Each jar or directory may have one such file. Every line is `<package or class>=<level>`, from `TRACE` to `OFF`, and the most specific rule wins, as with `nanolog.level.<name>`.
+- A rule covers only the classes whose class files lie in the same jar or directory as the file. A library therefore cannot change the levels of the application, of the JDK or of another library; a library of several jars ships a file in each.
+- Any setting of the application wins. `-Dnanolog.level.com.acme.storage=DEBUG` turns the details back on, and so do a rule for a package around it, such as `nanolog.level.com.acme`, the global `nanolog.level` and the level methods: `LOG.setLevel(LogEntryLevel.DEBUG)`, `LOG.setLevel("com.acme.storage", "DEBUG")` or `setDebugEnabled(true)` of `ConsoleLogger`, which decides for `DEBUG` only.
+- A library can only hide its lines and never shows more than the global level: in agent mode, whose console shows `WARN` and above, a rule `com.acme.storage=DEBUG` adds nothing.
+- A key of a setting, such as `nanolog.level.com.acme.storage=INFO`, a name that is not a Java name and an unknown level print a `[NANOLOG]` line that names the file, and are ignored.
+- Do not ship a `nanolog.properties` in a library: only the first one on the classpath is read, so it may replace the file of the application, and Nanolog reports it.
+- The levels apply to `ConsoleLogger`, `JsonLogger`, `FileLogger` and the run log; `Slf4jLogger` and `JulLogger` leave levels to their backend. In a GraalVM native image and on Android class files are not resources, so no rule applies there and the lines stay on.
 
 ### Shorter stack traces
 
@@ -1793,6 +1812,7 @@ When ServiceLoader does not find `tinylog-impl`, nothing is logged: [#126](https
 - Logged text cannot make a line read other than it holds: `nanolog.console.multiline=escape` and `indent`, the console of agent mode included, the payloads of `LOG.content`, `JsonLogger`, the run log and its list of kinds escape the bidi controls (U+202A to U+202E, U+2066 to U+2069) and the tags of Unicode (U+E0000 to U+E007F) as `\u202e`. `latest.errors.log` escapes as `escape` does, the escape sequences of a terminal included. Before, U+202E reversed the rest of a line in a terminal that applies bidi, tags carried text that a person does not see and a language model reads, and ESC sequences reached the terminal of `tail -f latest.errors.log`.
 - Run summary in a Maven plugin, or wherever the class loader of Nanolog is closed before the JVM exits: the hook loads the classes it needs when it is registered and prints the summary at exit. Before, every build that ran such a plugin under an agent ended with a `BootstrapMethodError` from the thread `nanolog-summary`, and the summary was lost. A `LOG.unit` still open at exit in a run that wrote no entry before needs more classes and is not written then; one `[NANOLOG]` line says so instead of a stack trace.
 - Agent mode turned off in the middle of the run, by a `LOG.init()` after `nanolog.agent=off`: one `[NANOLOG]` line on the console and last in `latest.log` and `latest.errors.log` names that call and says that the run log ends there, after how many entries, and the run summary still ends the run with what it counted before, `Run summary until LOG.init() at ... turned it off`. The same goes for `nanolog.run=off` and `nanolog.summary=off`. Before, the run log that the line of agent mode had named just stopped, as after a crash, and the summary was dropped without a word; in a test JVM one test that did not put the property back did that for every later test.
+- Libraries that log through Nanolog ship the levels of their own packages in `META-INF/nanolog/levels.properties`, such as `com.acme.storage=INFO`, so their `DEBUG` lines stay off in an application that never configured Nanolog. A rule covers only the classes of its own jar or directory, and every setting of the application wins over it. Before, such a library could keep its details quiet only by asking every application for a setting, or by shipping a `nanolog.properties`, which may replace the file of the application.
 
 ### 1.4.1
 

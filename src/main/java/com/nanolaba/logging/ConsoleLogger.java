@@ -18,6 +18,7 @@ import java.util.TimeZone;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static com.nanolaba.logging.DefaultLoggerCreator.PROPERTY_LEVEL;
 import static com.nanolaba.logging.DefaultLoggerCreator.PROPERTY_LEVELS;
@@ -140,7 +141,14 @@ public class ConsoleLogger implements ILogger, ILevelControl {
 
     private static final String LEVEL_RULE_PREFIX = PROPERTY_LEVEL + ".";
     private static final String[] THRESHOLDS = {"TRACE", "DEBUG", "INFO", "WARN", "ERROR", "OFF"};
-    private static final int NO_RULE = -1;
+    static final int NO_RULE = -1;
+
+    /**
+     * Added to the threshold of the rule that a library ships for a class ({@link LibraryLevels}) when {@link Rules}
+     * resolves a class without a rule of the application, so one cached number tells the two apart:
+     * {@code LIBRARY + 1} is {@code DEBUG} of a library, and {@code LIBRARY} alone, {@code TRACE}, hides nothing.
+     */
+    private static final int LIBRARY = THRESHOLDS.length;
 
     /**
      * The pattern of {@code nanolog.console.dateFormat=iso}: ISO 8601 with milliseconds and the offset of the zone.
@@ -222,6 +230,18 @@ public class ConsoleLogger implements ILogger, ILevelControl {
     private volatile boolean errorEnabled = true;
 
     /**
+     * The levels whose switch the application has set, by {@code nanolog.level}, {@link #setLevel(String)} or a setter
+     * such as {@link #setDebugEnabled(boolean)}: bit {@code 1 << ordinal}. For such a level the levels that libraries
+     * ship for their classes no longer apply.
+     */
+    private final AtomicInteger levelsSet = new AtomicInteger();
+
+    /**
+     * Every bit of {@link #levelsSet}: the application has set every level.
+     */
+    private static final int EVERY_LEVEL = -1;
+
+    /**
      * The package and class rules, from {@code nanolog.levels}, {@code nanolog.level.<name>} and the level methods.
      * Never modified: a change builds new rules under the lock of {@link #replaceRule} and swaps the reference.
      */
@@ -255,8 +275,8 @@ public class ConsoleLogger implements ILogger, ILevelControl {
         applyDateFormat();
         applyTimeZone();
         applySourceLength();
-        rules = new Rules(readLevelRules());
-        tagRules = new Rules(readTagRules());
+        rules = new Rules(readLevelRules(), LibraryLevels.read());
+        tagRules = new Rules(readTagRules(), LibraryLevels.NONE);
         isEnabledOverridden = LoggerIntrospection.overridesIsEnabled(this, ConsoleLogger.class);
     }
 
@@ -294,6 +314,7 @@ public class ConsoleLogger implements ILogger, ILevelControl {
             int threshold = parseThreshold(PROPERTY_LEVEL, value);
             if (threshold != NO_RULE) {
                 applyThreshold(threshold);
+                levelsSet.set(EVERY_LEVEL);
                 return true;
             }
         }
@@ -446,12 +467,12 @@ public class ConsoleLogger implements ILogger, ILevelControl {
         return threshold;
     }
 
-    private static final String EXPECTED_LEVELS = "TRACE, DEBUG, INFO, WARN, ERROR or OFF";
+    static final String EXPECTED_LEVELS = "TRACE, DEBUG, INFO, WARN, ERROR or OFF";
 
     /**
      * The threshold of a level name, ignoring case and surrounding spaces; {@link #NO_RULE} for anything else.
      */
-    private static int thresholdNamed(String level) {
+    static int thresholdNamed(String level) {
         String name = level.trim();
         for (int i = 0; i < THRESHOLDS.length; i++) {
             if (THRESHOLDS[i].equalsIgnoreCase(name)) {
@@ -468,7 +489,7 @@ public class ConsoleLogger implements ILogger, ILevelControl {
     /**
      * One state of the package and class rules, never modified once built, with the thresholds already resolved for
      * classes. A change builds new rules, so a thread that resolved a class against the old rules can only fill the
-     * cache of the old ones.
+     * cache of the old ones. The levels that libraries ship come along unchanged.
      */
     private static final class Rules {
 
@@ -483,10 +504,16 @@ public class ConsoleLogger implements ILogger, ILevelControl {
          */
         final int lowest;
 
+        /**
+         * The levels that libraries ship, for a class without a rule here.
+         */
+        final LibraryLevels library;
+
         private final Map<Class, Integer> resolved = new ConcurrentHashMap<>();
 
-        Rules(Map<String, Integer> thresholds) {
+        Rules(Map<String, Integer> thresholds, LibraryLevels library) {
             this.thresholds = thresholds;
+            this.library = library;
             int min = Integer.MAX_VALUE;
             for (int threshold : thresholds.values()) {
                 min = Math.min(min, threshold);
@@ -494,13 +521,24 @@ public class ConsoleLogger implements ILogger, ILevelControl {
             this.lowest = min;
         }
 
+        /**
+         * The threshold of the class, found once: a rule here, else {@link #LIBRARY} plus the threshold of the rule of
+         * its library, {@code TRACE} without one.
+         */
         int thresholdOf(Class sourceClass) {
-            return resolved.computeIfAbsent(sourceClass, this::findThreshold);
+            // not computeIfAbsent: the levels of libraries ask the class loader, which may log and come back here
+            Integer threshold = resolved.get(sourceClass);
+            if (threshold == null) {
+                threshold = findThreshold(sourceClass);
+                resolved.put(sourceClass, threshold);
+            }
+            return threshold;
         }
 
         /**
          * The threshold of the most specific rule for the class: the class itself, then its enclosing classes, then
-         * its packages from the innermost outwards. {@link #NO_RULE} if no rule matches.
+         * its packages from the innermost outwards. Without one, {@link #LIBRARY} plus the threshold of the rule of
+         * its library, {@code TRACE} without one.
          */
         private int findThreshold(Class sourceClass) {
             String name = sourceClass.getName();
@@ -511,7 +549,7 @@ public class ConsoleLogger implements ILogger, ILevelControl {
                 }
                 int cut = Math.max(name.lastIndexOf('.'), name.lastIndexOf('$'));
                 if (cut == -1) {
-                    return NO_RULE;
+                    return LIBRARY + library.thresholdOf(sourceClass);
                 }
                 name = name.substring(0, cut);
             }
@@ -641,7 +679,8 @@ public class ConsoleLogger implements ILogger, ILevelControl {
 
     /**
      * A package or class rule, from the properties or set at run time, decides first; without one, the switch of the
-     * level does.
+     * level does. A level whose switch the application left alone must also pass the level that the library of the
+     * class ships in {@value DefaultLoggerCreator#LIBRARY_LEVELS_FILE}, if it ships one.
      *
      * @param level       the level of the entry
      * @param sourceClass the source class; {@code null} follows the switches
@@ -649,13 +688,26 @@ public class ConsoleLogger implements ILogger, ILevelControl {
      */
     @Override
     public boolean isEnabled(LogEntry.LogEntryLevel level, Class sourceClass) {
-        if (sourceClass != null) {
-            int threshold = rules.thresholdOf(sourceClass);
-            if (threshold != NO_RULE) {
-                return isAtLeast(level, threshold);
-            }
+        if (sourceClass == null) {
+            return isSwitchedOn(level);
         }
-        return isSwitchedOn(level);
+        int threshold = rules.thresholdOf(sourceClass);
+        if (threshold < LIBRARY) {
+            // a rule of the application
+            return isAtLeast(level, threshold);
+        }
+        return isSwitchedOn(level) && (isAtLeast(level, threshold - LIBRARY) || isSetByApplication(level));
+    }
+
+    private boolean isSetByApplication(LogEntry.LogEntryLevel level) {
+        return (levelsSet.get() & (1 << level.ordinal())) != 0;
+    }
+
+    /**
+     * Notes that the application has set the switch of a level.
+     */
+    private void markSet(LogEntry.LogEntryLevel level) {
+        levelsSet.accumulateAndGet(1 << level.ordinal(), (set, bit) -> set | bit);
     }
 
     /**
@@ -716,6 +768,7 @@ public class ConsoleLogger implements ILogger, ILevelControl {
         int threshold = parseLevel("setLevel", null, level);
         if (threshold != NO_RULE) {
             applyThreshold(threshold);
+            levelsSet.set(EVERY_LEVEL);
         }
         return this;
     }
@@ -786,9 +839,10 @@ public class ConsoleLogger implements ILogger, ILevelControl {
     @Override
     public synchronized ConsoleLogger resetLevels() {
         applyThreshold(defaultThreshold);
+        levelsSet.set(0);
         applyGlobalLevel();
-        rules = new Rules(readLevelRules());
-        tagRules = new Rules(readTagRules());
+        rules = new Rules(readLevelRules(), rules.library);
+        tagRules = new Rules(readTagRules(), LibraryLevels.NONE);
         return this;
     }
 
@@ -841,7 +895,7 @@ public class ConsoleLogger implements ILogger, ILevelControl {
     private synchronized Integer replaceRule(String name, Integer threshold) {
         Map<String, Integer> thresholds = new HashMap<>(rules.thresholds);
         Integer previous = threshold == null ? thresholds.remove(name) : thresholds.put(name, threshold);
-        rules = new Rules(thresholds);
+        rules = new Rules(thresholds, rules.library);
         return previous;
     }
 
@@ -1907,13 +1961,14 @@ public class ConsoleLogger implements ILogger, ILevelControl {
     }
 
     /**
-     * Whether to log {@code TRACE} entries. Packages and classes with a rule of their own ({@code nanolog.level.<name>}) follow that rule instead. On by default, or as set by {@code nanolog.level}.
+     * Whether to log {@code TRACE} entries. Packages and classes with a rule of their own ({@code nanolog.level.<name>}) follow that rule instead. On by default, or as set by {@code nanolog.level}. Once set, it also decides for the classes of a library that ships a level of its own in {@value DefaultLoggerCreator#LIBRARY_LEVELS_FILE}.
      *
      * @param traceEnabled the new value
      * @return this logger, for chaining
      */
     public ConsoleLogger setTraceEnabled(boolean traceEnabled) {
         this.traceEnabled = traceEnabled;
+        markSet(LogEntry.LogEntryLevel.TRACE);
         return this;
     }
 
@@ -1927,13 +1982,14 @@ public class ConsoleLogger implements ILogger, ILevelControl {
     }
 
     /**
-     * Whether to log {@code DEBUG} entries. Packages and classes with a rule of their own ({@code nanolog.level.<name>}) follow that rule instead. On by default, or as set by {@code nanolog.level}.
+     * Whether to log {@code DEBUG} entries. Packages and classes with a rule of their own ({@code nanolog.level.<name>}) follow that rule instead. On by default, or as set by {@code nanolog.level}. Once set, it also decides for the classes of a library that ships a level of its own in {@value DefaultLoggerCreator#LIBRARY_LEVELS_FILE}.
      *
      * @param debugEnabled the new value
      * @return this logger, for chaining
      */
     public ConsoleLogger setDebugEnabled(boolean debugEnabled) {
         this.debugEnabled = debugEnabled;
+        markSet(LogEntry.LogEntryLevel.DEBUG);
         return this;
     }
 
@@ -1947,13 +2003,14 @@ public class ConsoleLogger implements ILogger, ILevelControl {
     }
 
     /**
-     * Whether to log {@code INFO} entries. Packages and classes with a rule of their own ({@code nanolog.level.<name>}) follow that rule instead. On by default, or as set by {@code nanolog.level}.
+     * Whether to log {@code INFO} entries. Packages and classes with a rule of their own ({@code nanolog.level.<name>}) follow that rule instead. On by default, or as set by {@code nanolog.level}. Once set, it also decides for the classes of a library that ships a level of its own in {@value DefaultLoggerCreator#LIBRARY_LEVELS_FILE}.
      *
      * @param infoEnabled the new value
      * @return this logger, for chaining
      */
     public ConsoleLogger setInfoEnabled(boolean infoEnabled) {
         this.infoEnabled = infoEnabled;
+        markSet(LogEntry.LogEntryLevel.INFO);
         return this;
     }
 
@@ -1967,13 +2024,14 @@ public class ConsoleLogger implements ILogger, ILevelControl {
     }
 
     /**
-     * Whether to log {@code WARN} entries. Packages and classes with a rule of their own ({@code nanolog.level.<name>}) follow that rule instead. On by default, or as set by {@code nanolog.level}.
+     * Whether to log {@code WARN} entries. Packages and classes with a rule of their own ({@code nanolog.level.<name>}) follow that rule instead. On by default, or as set by {@code nanolog.level}. Once set, it also decides for the classes of a library that ships a level of its own in {@value DefaultLoggerCreator#LIBRARY_LEVELS_FILE}.
      *
      * @param warnEnabled the new value
      * @return this logger, for chaining
      */
     public ConsoleLogger setWarnEnabled(boolean warnEnabled) {
         this.warnEnabled = warnEnabled;
+        markSet(LogEntry.LogEntryLevel.WARN);
         return this;
     }
 
@@ -1987,13 +2045,14 @@ public class ConsoleLogger implements ILogger, ILevelControl {
     }
 
     /**
-     * Whether to log {@code ERROR} entries. Packages and classes with a rule of their own ({@code nanolog.level.<name>}) follow that rule instead. On by default, or as set by {@code nanolog.level}.
+     * Whether to log {@code ERROR} entries. Packages and classes with a rule of their own ({@code nanolog.level.<name>}) follow that rule instead. On by default, or as set by {@code nanolog.level}. Once set, it also decides for the classes of a library that ships a level of its own in {@value DefaultLoggerCreator#LIBRARY_LEVELS_FILE}.
      *
      * @param errorEnabled the new value
      * @return this logger, for chaining
      */
     public ConsoleLogger setErrorEnabled(boolean errorEnabled) {
         this.errorEnabled = errorEnabled;
+        markSet(LogEntry.LogEntryLevel.ERROR);
         return this;
     }
 }

@@ -54,6 +54,27 @@ their numbers.
 | `LOG.debug("value {}", v)`, `DEBUG` on elsewhere | 13 711 → 12 784 | 2 432 → 2 346 |
 | `LOG.debug(Foo.class, "value {}", v)`, `DEBUG` on elsewhere | 11.4 → 10.9 | 10.3 ± 19.5 → 7.4 |
 
+### After #122
+
+The levels that libraries ship (#122) changed the level check of a class: a class without a rule of the application
+now gets the threshold of the rule of its library, `TRACE` without one, and the thresholds are cached with `get` and
+`put` instead of `computeIfAbsent`. `DisabledCallBenchmark` measured on 2026-12-09 on the same workstation and JDKs,
+the code before the change (`e9b6d8d`) → the change, one run each, no levels file on the classpath, in nanoseconds per
+call. The workstation was noisier than on 2026-11-17: both columns differ from the tables above in rows the change does
+not reach, and the errors go up to ± 9.7 ns. On JDK 8 the calls with a class came out faster, which fits `get` in
+place of `computeIfAbsent`, whose Java 8 version locks a bin even for a key that is present; on JDK 17 every
+difference is within the error. The tables above and the README keep their numbers.
+
+| Call | JDK 8 | JDK 17 |
+|---|---:|---:|
+| empty benchmark method, for reference | 0.30 → 0.27 | 0.40 → 0.51 |
+| `LOG.debug("value {}", v)`, `DEBUG` off everywhere | 3.7 → 3.5 | 3.1 → 4.1 |
+| `LOG.debug(Foo.class, "value {}", v)`, `DEBUG` off everywhere | 22.9 ± 8.4 → 13.9 | 11.4 → 11.8 ± 6.1 |
+| `LOG.isDebugEnabled()`, `DEBUG` off everywhere | 5.8 → 4.5 | 2.5 → 2.5 |
+| `LOG.isDebugEnabled(Foo.class)`, `DEBUG` off everywhere | 16.4 ± 4.5 → 9.2 | 10.6 ± 5.8 → 9.6 ± 7.9 |
+| `LOG.debug("value {}", v)`, `DEBUG` on elsewhere | 6 070 ± 1 925 → 6 880 ± 2 650 | 3 848 ± 2 196 → 4 569 |
+| `LOG.debug(Foo.class, "value {}", v)`, `DEBUG` on elsewhere | 24.2 ± 9.7 → 17.2 ± 4.1 | 11.7 → 13.1 |
+
 ## Before and after #24
 
 The calls that walk the stack, before and after `StackWalker` replaced the `Throwable` walk on Java 9+, in

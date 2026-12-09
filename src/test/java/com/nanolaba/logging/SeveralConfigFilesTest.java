@@ -105,7 +105,8 @@ class SeveralConfigFilesTest extends AbstractLoggerTest {
 
         assertEquals("[NANOLOG] Several files \"nanolog.properties\" are on the classpath, one in a jar at least; read: " +
                      resource(application) + "; ignored: " + resource(library) + ". The order of the classpath decides which one " +
-                     "is read: a library should not ship this file, and nanolog.config names another one" + NL, err);
+                     "is read: a library should not ship this file, but the levels of its own packages in " +
+                     "META-INF/nanolog/levels.properties, and nanolog.config names another one" + NL, err);
         assertEquals("true", System.getProperty(KEY), "the first file is read");
     }
 

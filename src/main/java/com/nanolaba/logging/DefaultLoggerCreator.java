@@ -179,6 +179,15 @@ public class DefaultLoggerCreator {
     public static final String DEFAULT_CONFIGURATION_FILE = "nanolog.properties";
 
     /**
+     * The resource in which a library ships the levels of its own packages and classes, one
+     * {@code <package or class>=<level>} per line, such as {@code com.acme.lib=INFO}. Every jar and directory may have
+     * one. A rule applies only to the classes of its own jar or directory, and only to the levels whose switch the
+     * application did not set: {@code nanolog.level}, a rule of the application for the class or a package of it, and
+     * the level methods win.
+     */
+    public static final String LIBRARY_LEVELS_FILE = "META-INF/nanolog/levels.properties";
+
+    /**
      * The source of environment variables; replaced in tests, since a JVM cannot change its own environment.
      */
     static Function<String, String> environment = System::getenv;
@@ -564,10 +573,7 @@ public class DefaultLoggerCreator {
         if (config == null) {
             config = DEFAULT_CONFIGURATION_FILE;
         }
-        ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
-        if (classLoader == null) {
-            classLoader = DefaultLoggerCreator.class.getClassLoader();
-        }
+        ClassLoader classLoader = configurationLoader();
         URL resource = classLoader.getResource(config);
         Properties props = new Properties();
         if (resource != null) {
@@ -595,6 +601,15 @@ public class DefaultLoggerCreator {
             reportSeveralFiles(classLoader, config, resource);
         }
         reportUnknownSettings(props, String.valueOf(resource));
+    }
+
+    /**
+     * The class loader that finds the configuration files: the context class loader of the thread, or the loader of
+     * Nanolog when there is none.
+     */
+    static ClassLoader configurationLoader() {
+        ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+        return classLoader != null ? classLoader : DefaultLoggerCreator.class.getClassLoader();
     }
 
     /**
@@ -626,7 +641,8 @@ public class DefaultLoggerCreator {
         if (inJar && !ignored.isEmpty()) {
             printDiagnostic("Several files \"" + config + "\" are on the classpath, one in a jar at least; read: " + read + "; ignored: " +
                             String.join(", ", ignored) + ". The order of the classpath decides which one is read: a library should " +
-                            "not ship this file, and " + PROPERTY_LOGGER_CONFIG_FILE + " names another one");
+                            "not ship this file, but the levels of its own packages in " + LIBRARY_LEVELS_FILE + ", and " +
+                            PROPERTY_LOGGER_CONFIG_FILE + " names another one");
         }
     }
 
