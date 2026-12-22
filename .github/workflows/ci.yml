@@ -28,6 +28,18 @@ jobs:
           java-version: ${{ matrix.java }}
           cache: maven
 
+      - name: Download the Maven plugins
+        # a change of pom.xml starts with an empty cache, and one failed download from Maven Central then stops the
+        # build before it begins: this step tries again. It only downloads, so a retry cannot hide a flaky test, and
+        # it does not regenerate the README files, which would leave -Dcheck=true below nothing to find
+        run: |
+          for pause in 15 30; do
+            mvn -B -q --no-transfer-progress dependency:go-offline && exit 0
+            echo "::warning::The download of the Maven plugins failed, trying again in $pause s"
+            sleep "$pause"
+          done
+          mvn -B -q --no-transfer-progress dependency:go-offline
+
       - name: Build and test
         # -Dcheck=true makes nrg-maven-plugin fail the build when README.md / README.ru.md
         # are out of date with README.src.md instead of silently regenerating them
@@ -68,6 +80,16 @@ jobs:
           java-version: ${{ matrix.java }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           cache: maven
+
+      - name: Download the Maven plugins
+        # as in the job build: only the download is tried again
+        run: |
+          for pause in 15 30; do
+            mvn -B -q --no-transfer-progress dependency:go-offline && exit 0
+            echo "::warning::The download of the Maven plugins failed, trying again in $pause s"
+            sleep "$pause"
+          done
+          mvn -B -q --no-transfer-progress dependency:go-offline
 
       - name: Package
         run: mvn -B --no-transfer-progress -Dgpg.skip=true -DskipTests package
